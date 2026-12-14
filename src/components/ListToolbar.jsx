@@ -211,6 +211,8 @@ export default function ListToolbar({
   view = 'list', onView, onCrate,
 }) {
   const [sheet, setSheet] = useState(false)
+  // Téléphone : pendant qu'on tape, le champ prend toute la largeur (les boutons à côté se cachent)
+  const [typing, setTyping] = useState(false)
   // La priorité n'a de sens que pour les souhaits
   const options = SORT_OPTIONS.filter((o) => mode !== 'owned' || o.value !== 'priority')
   const showPeople = members && members.length > 1
@@ -254,13 +256,16 @@ export default function ListToolbar({
             <input
               value={search}
               onChange={(e) => onSearch(e.target.value)}
-              placeholder={`${placeholder}…`}
+              onFocus={() => setTyping(true)}
+              onBlur={() => setTyping(false)}
+              placeholder={typing ? `${placeholder}…` : t('Chercher…')}
               aria-label={placeholder}
               enterKeyHint="search"
               className="h-11 w-full rounded-2xl border border-line bg-surface pl-10 pr-10 text-base outline-none transition placeholder:text-muted/70 focus:border-accent"
             />
             {search && (
               <button
+                onPointerDown={(e) => e.preventDefault()}
                 onClick={() => onSearch('')}
                 aria-label={t('Effacer')}
                 className="absolute right-1.5 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full text-muted hover:text-paper"
@@ -269,6 +274,7 @@ export default function ListToolbar({
               </button>
             )}
           </div>
+          <div className={`flex shrink-0 gap-2 ${typing ? 'hidden' : ''}`}>
           <button
             onClick={() => setSheet(true)}
             aria-label={activeCount ? t('Filtres ({activeCount} actifs)', { activeCount }) : t('Filtres et tri')}
@@ -296,6 +302,7 @@ export default function ListToolbar({
               <ShareIcon width={18} height={18} />
             </button>
           )}
+          </div>
         </div>
         {/* Les filtres choisis dans le panneau, pour les retirer d'un geste */}
         {(genre || special || person) && (

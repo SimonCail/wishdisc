@@ -1,11 +1,11 @@
 // « Wishdisc Wrapped » : un récap par mois, et un récap de l'année.
-// - Celui d'un mois sort le 1er du mois suivant (mis en avant la première semaine).
-// - Celui de l'année sort le 26 décembre (mis en avant jusqu'à fin janvier).
-// Une fois sortis, ils restent dans « Mes Wrapped ».
+// - Celui d'un mois sort le 1er du mois suivant : un bandeau sur l'accueil jusqu'à ce qu'on l'ouvre
+//   (ou qu'on le ferme), ou jusqu'à la sortie du suivant.
+// - Celui de l'année sort le 26 décembre : même bandeau, au plus tard jusqu'à fin janvier.
+// Une fois vus, il n'y a plus de bandeau : ils restent dans « Mes Wrapped » (profil).
 import { locale, t } from './i18n'
 
 export const YEAR_RELEASE_DAY = 26 // en décembre
-const FRESH_MONTH_DAYS = 7
 
 // period : { kind: 'month', year, month (0-11) } ou { kind: 'year', year }
 export const periodId = (p) => (p.kind === 'year' ? String(p.year) : `${p.year}-${String(p.month + 1).padStart(2, '0')}`)
@@ -109,9 +109,8 @@ export function freshPeriods(now = new Date()) {
   const m = now.getMonth()
   if (m === 11 && now.getDate() >= YEAR_RELEASE_DAY) out.push({ kind: 'year', year: now.getFullYear() })
   if (m === 0) out.push({ kind: 'year', year: now.getFullYear() - 1 })
-  if (now.getDate() <= FRESH_MONTH_DAYS) {
-    out.push(m === 0 ? { kind: 'month', year: now.getFullYear() - 1, month: 11 } : { kind: 'month', year: now.getFullYear(), month: m - 1 })
-  }
+  // Le mois dernier, tout le mois (le bandeau disparaît dès qu'on l'a vu)
+  out.push(m === 0 ? { kind: 'month', year: now.getFullYear() - 1, month: 11 } : { kind: 'month', year: now.getFullYear(), month: m - 1 })
   return out
 }
 

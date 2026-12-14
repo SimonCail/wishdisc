@@ -223,6 +223,15 @@ export const MAX_DIST = 30000
 // D'abord par la fonction Supabase « shops » : elle garde OpenStreetMap par grands carreaux,
 // donc la réponse est immédiate dès que quelqu'un a déjà cherché dans la région.
 
+// Délai maximum d'une requête. AbortSignal.timeout n'existe pas sur les iPhone d'avant iOS 16 :
+// on le remplace alors par un minuteur (sinon la recherche échouait d'office sur ces téléphones).
+function timeoutSignal(ms) {
+  if (typeof AbortSignal !== 'undefined' && typeof AbortSignal.timeout === 'function') return AbortSignal.timeout(ms)
+  const ctrl = new AbortController()
+  setTimeout(() => ctrl.abort(), ms)
+  return ctrl.signal
+}
+
 async function viaSupabase(p) {
   const { data, error } = await supabase.functions.invoke('shops', { body: { lat: p.lat, lon: p.lon, range: 'auto' } })
   if (error || !data || data.error) throw error || new Error(data?.error || 'shops')
@@ -236,7 +245,7 @@ const PHOTON_TAGS = ['shop:music', 'shop:records', 'shop:vinyl']
 async function photonFeatures(p, km, tags) {
   const params = new URLSearchParams({ lat: p.lat.toFixed(5), lon: p.lon.toFixed(5), radius: String(km), limit: '50' })
   for (const tag of tags) params.append('osm_tag', tag)
-  const res = await fetch(`https://photon.komoot.io/reverse?${params}`, { signal: AbortSignal.timeout(6000) })
+  const res = await fetch(`https://photon.komoot.io/reverse?${params}`, { signal: timeoutSignal(6000) })
   if (!res.ok) throw new Error(`Photon ${res.status}`)
   return (await res.json()).features || []
 }
@@ -294,7 +303,7 @@ async function osmTags(list) {
       .filter(([, ids]) => ids.length)
       .map(async ([type, ids]) => {
         try {
-          const res = await fetch(`https://api.openstreetmap.org/api/0.6/${type}s.json?${type}s=${ids.join(',')}`, { signal: AbortSignal.timeout(3000) })
+          const res = await fetch(`https://api.openstreetmap.org/api/0.6/${type}s.json?${type}s=${ids.join(',')}`, { signal: timeoutSignal(3000) })
           if (!res.ok) return
           const json = await res.json()
           for (const el of json.elements || []) out.set(`${el.type}/${el.id}`, el.tags || {})
@@ -318,6 +327,15 @@ async function viaPhoton(p) {
 }
 
 let functionMissing = false
+
+// Pourquoi la dernière recherche a échoué (affiché en petit sous le message d'erreur, pour comprendre)
+let lastFailure = ''
+export const shopsFailure = () => lastFailure
+function describe(e) {
+  const status = e?.context?.status
+  const msg = String(e?.message || e || 'erreur inconnue')
+  return status ? `${status} · ${msg}` : msg
+}
 
 // Résultat gardé un jour par zone (~1 km).
 // Si tous les serveurs sont en panne, on ressort la dernière recherche faite près d'ici.
@@ -381,10 +399,12 @@ export async function findShops(p, onMore) {
 
   // La liste complète tarde (ou a échoué) : Photon en attendant
   let temp = null
+  let photonError = null
   try {
     temp = await viaPhoton(p)
-  } catch {
+  } catch (e) {
     // Photon non plus
+    photonError = e
   }
   if (onMore) {
     full
@@ -400,6 +420,7 @@ export async function findShops(p, onMore) {
   try {
     return withDistance(await full, p)
   } catch (e) {
+    lastFailure = `fonction : ${describe(e)}${photonError ? ` · photon : ${describe(photonError)}` : ''}`
     const near = (Array.isArray(all) ? all : []).find((x) => x.list?.length && distance(p, { lat: Number(x.zone.split(',')[0]), lon: Number(x.zone.split(',')[1]) }) < 15000)
     if (near) return withDistance(near.list, p)
     throw e

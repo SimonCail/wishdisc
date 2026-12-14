@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import Cover from './Cover'
 import { CloseIcon, PlusIcon, CheckIcon } from './Icons'
-import { searchVinyls, searchArtists, getArtistAlbums, itemKey } from '../lib/discogs'
+import { searchVinyls, searchArtists, getArtistAlbums, itemKey, prefetchDetails } from '../lib/discogs'
+import ReleasePreview from './ReleasePreview'
 import { t } from '../lib/i18n'
 
 const DEBOUNCE_MS = 400
@@ -37,6 +38,8 @@ export default function SearchPanel({ statusOf, onAdd, onGotIt, onError, onScan,
   // Résultats affichés ou repliés (clic en dehors, Échap) : la recherche
   // est gardée, il suffit de recliquer dans la barre pour les revoir
   const [open, setOpen] = useState(true)
+  // Disque dont on regarde le détail (titres, écoute) avant de l'ajouter
+  const [preview, setPreview] = useState(null)
   const rootRef = useRef(null)
   const inputRef = useRef(null)
 
@@ -167,6 +170,8 @@ export default function SearchPanel({ statusOf, onAdd, onGotIt, onError, onScan,
     }
   }
 
+  const closePreview = useCallback(() => setPreview(null), [])
+
   const empty = searched && !artists.length && !results.length
   const smallBtn = 'rounded-full px-3 py-1.5 text-xs transition disabled:opacity-50'
 
@@ -281,13 +286,14 @@ export default function SearchPanel({ statusOf, onAdd, onGotIt, onError, onScan,
           {results.length > 0 && (
             <>
               {!selectedArtist && (
-                <p className="mb-2 text-xs font-medium uppercase tracking-[0.15em] text-muted">{t('Albums')}</p>
+                <p className="mb-1 text-xs font-medium uppercase tracking-[0.15em] text-muted">{t('Albums')}</p>
               )}
+              <p className="mb-2 text-xs text-muted">{t('Touche un disque pour voir ses titres et l’écouter.')}</p>
               <ul
                 className={
                   embedded
-                    ? 'grid gap-1'
-                    : 'nice-scroll grid max-h-[26rem] gap-1 overflow-y-auto overflow-x-hidden sm:grid-cols-2 xl:grid-cols-3'
+                    ? 'grid grid-cols-1 gap-1'
+                    : 'nice-scroll grid max-h-[26rem] grid-cols-1 gap-1 overflow-y-auto overflow-x-hidden sm:grid-cols-2 xl:grid-cols-3'
                 }
               >
                 {results.map((item, i) => {
@@ -297,9 +303,16 @@ export default function SearchPanel({ statusOf, onAdd, onGotIt, onError, onScan,
                   return (
                     <li
                       key={key}
-                      className="animate-fade-up flex flex-wrap items-center gap-x-3 gap-y-2 rounded-2xl p-2 lg:flex-nowrap transition hover:bg-raised"
+                      className="animate-fade-up flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2 rounded-2xl p-2 lg:flex-nowrap transition hover:bg-raised"
                       style={{ animationDelay: `${Math.min(i, 10) * 35}ms` }}
                     >
+                      <button
+                        type="button"
+                        onClick={() => setPreview(item)}
+                        onPointerEnter={() => prefetchDetails(item)}
+                        aria-label={t('Voir le détail de {title}', { title: item.title })}
+                        className="flex min-w-0 flex-1 items-center gap-3 rounded-xl text-left"
+                      >
                       <Cover
                         url={item.cover_url}
                         className="h-14 w-14 shrink-0 overflow-hidden rounded-md"
@@ -316,6 +329,7 @@ export default function SearchPanel({ statusOf, onAdd, onGotIt, onError, onScan,
                             <CheckIcon width={13} height={13} />{' '}{t('Dans mes souhaits')}</p>
                         )}
                       </div>
+                      </button>
                       <div className="w-full pl-[4.25rem] lg:w-auto lg:pl-0">
                         {status === 'owned' ? (
                           <span className="flex shrink-0 items-center gap-1 text-xs text-muted">
@@ -349,6 +363,18 @@ export default function SearchPanel({ statusOf, onAdd, onGotIt, onError, onScan,
             </>
           )}
         </div>
+      )}
+
+      {preview && (
+        <ReleasePreview
+          item={preview}
+          status={statusOf(preview)}
+          busy={pending.has(itemKey(preview))}
+          onWish={() => withPending(preview, () => onAdd(preview, 'wish'))}
+          onOwned={() => withPending(preview, () => onAdd(preview, 'owned'))}
+          onGotIt={() => withPending(preview, () => onGotIt(preview))}
+          onClose={closePreview}
+        />
       )}
     </section>
   )

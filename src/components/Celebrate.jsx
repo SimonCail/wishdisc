@@ -78,9 +78,10 @@ export default function Celebrate({ vinyl, count, sound, onDone }) {
         />
       ))}
 
-      <div className="relative h-48 w-64" aria-hidden="true">
-        <div className="celebrate-disc vinyl-disc absolute left-6 top-2 h-44 w-44" style={{ '--disc-label': '#f1c04e' }} />
-        <Cover url={vinyl.cover_url} className="absolute right-0 top-0 h-48 w-48 rounded-md shadow-[0_20px_40px_-14px_rgba(0,0,0,0.7)]" />
+      {/* Pochette au centre, le disque sort par le haut */}
+      <div className="relative mt-16 h-48 w-48" aria-hidden="true">
+        <div className="celebrate-disc vinyl-disc absolute left-2 top-2 h-44 w-44" style={{ '--disc-label': '#f1c04e' }} />
+        <Cover url={vinyl.cover_url} className="absolute inset-0 h-48 w-48 rounded-md shadow-[0_20px_40px_-14px_rgba(0,0,0,0.7)]" />
       </div>
 
       <p className="mt-8 text-center font-display text-4xl font-black uppercase leading-[0.9] text-paper">

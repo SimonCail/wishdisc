@@ -1153,4 +1153,9 @@ export default {
   "{n} disquaires à moins de 30 km de {place}": "{n} tiendas a menos de 30 km de {place}",
   "{n} disquaire à moins de 30 km": "{n} tienda a menos de 30 km",
   "{n} disquaires à moins de 30 km": "{n} tiendas a menos de 30 km",
+  "Voir le détail de {title}": "Ver los detalles de {title}",
+  "Touche un disque pour voir ses titres et l’écouter.": "Toca un disco para ver sus canciones y escucharlo.",
+  "Aucun titre connu pour ce disque.": "No se conocen canciones de este disco.",
+  "disques": "discos",
+  "Chercher…": "Buscar…",
 }

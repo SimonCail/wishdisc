@@ -3,7 +3,7 @@ import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
 import { PinIcon, SearchIcon } from './Icons'
 import { btn } from '../lib/ui'
-import { directionsUrl, distance, findShops, formatDistance, geocode, lastPosition, openState, savePosition } from '../lib/recordShops'
+import { directionsUrl, distance, findShops, formatDistance, geocode, lastPosition, openState, savePosition, shopsFailure } from '../lib/recordShops'
 import { currentLang, locale, t, tn } from '../lib/i18n'
 
 
@@ -296,6 +296,7 @@ export default function RecordShops() {
                   <PinIcon width={30} height={30} className="text-muted" />
                   <p className="font-bold">{t('La recherche n’a pas marché')}</p>
                   <p className="text-sm text-muted">{t('Le service de cartes ne répond pas. Réessaie dans un moment.')}</p>
+                  {shopsFailure() && <p className="max-w-full break-words font-mono text-[10px] text-muted/70">{shopsFailure()}</p>}
                   <button onClick={() => setRetry((n) => n + 1)} className={btn.secondary}>
                     {t('Réessayer')}
                   </button>

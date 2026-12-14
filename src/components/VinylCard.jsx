@@ -1,9 +1,9 @@
 import EditionTags from './EditionTags'
 import { cardTags } from '../lib/edition'
 import Cover from './Cover'
-import { StarIcon, TrashIcon, NoteIcon, ArrowIcon, PlusIcon, GiftIcon, ShelveIcon } from './Icons'
+import { StarIcon, TrashIcon, PlusIcon, GiftIcon, ShelveIcon } from './Icons'
 import { AvatarStack, namesLabel } from './Avatar'
-import { discogsUrl, prefetchDetails } from '../lib/discogs'
+import { prefetchDetails } from '../lib/discogs'
 import { useRef } from 'react'
 import { colorFor } from '../lib/palette'
 import { ENVIE, envieLabel } from '../lib/envie'
@@ -17,7 +17,7 @@ const sinceLabel = (iso) =>
 // vinyl.mine   : le disque est dans MA liste (je peux le modifier)
 export default function VinylCard({
   vinyl, index, mode, inRoom, meId, gift = null, isNew = false, lentTo = null,
-  onOpen, onDelete, onPriority, onNote, onGotIt, onMeToo,
+  onOpen, onDelete, onPriority, onGotIt, onMeToo,
 }) {
   const color = colorFor(vinyl)
   // Au survol (après un court instant) ou au toucher, on précharge la fiche
@@ -161,7 +161,7 @@ export default function VinylCard({
                 aria-label={t('Je l\'ai : passer dans ma collection')}
                 className="flex items-center gap-1 whitespace-nowrap rounded-full border border-line px-2 py-0.5 text-[11px] font-medium transition hover:border-accent hover:bg-accent hover:text-ink"
               >
-                <ShelveIcon width={13} height={13} /> <span className="hidden min-[400px]:inline md:inline">{t('Je l\'ai eu')}</span>
+                <ShelveIcon width={13} height={13} /> {t('Je l\'ai eu')}
               </button>
             )}
             {inRoom && !editable && onMeToo && (
@@ -174,20 +174,6 @@ export default function VinylCard({
                 <PlusIcon width={13} height={13} /> <span className="hidden min-[400px]:inline md:inline">{t('Moi aussi')}</span>
               </button>
             )}
-            {editable && (
-              <button onClick={onNote} aria-label={t('Ajouter une note')} className="transition hover:text-paper">
-                <NoteIcon width={17} height={17} />
-              </button>
-            )}
-            <a
-              href={discogsUrl(vinyl)}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={t('Voir sur Discogs')}
-              className="transition hover:text-paper"
-            >
-              <ArrowIcon width={17} height={17} />
-            </a>
           </div>
         </div>
 

@@ -3,6 +3,7 @@ import Cover from './Cover'
 import { CloseIcon, ArrowIcon, StarIcon, PlusIcon, NoteIcon, GiftIcon, ShelveIcon } from './Icons'
 import { AvatarStack } from './Avatar'
 import { getDetails, peekDetails, discogsUrl } from '../lib/discogs'
+import { groupBySide, listenLinks } from '../lib/tracks'
 import { colorFor } from '../lib/palette'
 import StoreLinks from './StoreLinks'
 import { ENVIE } from '../lib/envie'
@@ -37,30 +38,6 @@ const toSeconds = (d) => {
   const parts = (d || '').split(':').map(Number)
   if (!parts.length || parts.some(Number.isNaN)) return null
   return parts.reduce((acc, n) => acc * 60 + n, 0)
-}
-
-// Positions « A1, A2, B1… » -> faces du vinyle ; sinon une seule liste
-function groupBySide(tracks) {
-  const songs = tracks.filter((tx) => tx.position) // on ignore les titres de section de Discogs
-  const sides = songs.map((tx) => /^([A-Z])\d*/i.exec(tx.position)?.[1]?.toUpperCase())
-  if (sides.some((s) => !s) || new Set(sides).size < 2) return [{ side: null, tracks: songs }]
-  const groups = []
-  songs.forEach((tx, i) => {
-    const last = groups[groups.length - 1]
-    if (last && last.side === sides[i]) last.tracks.push(tx)
-    else groups.push({ side: sides[i], tracks: [tx] })
-  })
-  return groups
-}
-
-// Liens d'écoute : une recherche « artiste + titre » sur chaque service
-const listenLinks = (v) => {
-  const q = encodeURIComponent(`${v.artist} ${v.title}`)
-  return [
-    { label: 'Spotify', href: `https://open.spotify.com/search/${q}` },
-    { label: 'YouTube', href: `https://www.youtube.com/results?search_query=${q}` },
-    { label: 'Apple Music', href: `https://music.apple.com/search?term=${q}` },
-  ]
 }
 
 // Offres en vente sur Discogs (vinyles uniquement)

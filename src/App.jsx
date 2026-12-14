@@ -1295,7 +1295,7 @@ export default function App() {
     .sort((a, b) => a.days - b.days)
 
   // Wrapped : tous ceux déjà sortis, et le bandeau quand un nouveau vient d'arriver
-  // (le mois : la première semaine ; l'année : du 26 décembre à fin janvier), tant qu'on ne l'a pas ouvert
+  // (le mois : jusqu'à la sortie du suivant ; l'année : du 26 décembre à fin janvier), tant qu'on ne l'a pas ouvert ni fermé
   const wrappedReleased = releasedWrapped(myItems.filter((it) => !it.demo))
   // « Nouveau » : seulement ce qui vient de sortir et qu'on n'a pas encore ouvert
   const wrappedFreshIds = new Set(freshPeriods().map(periodId))
@@ -1898,7 +1898,6 @@ export default function App() {
                   onOpen={() => setDetailKey(v.key)}
                   onDelete={() => removeVinyl(v)}
                   onPriority={(p) => updateVinyl(v.myItem.id, { priority: p })}
-                  onNote={() => setNoteTarget(v)}
                   onGotIt={() => gotIt(v.myItem)}
                   onMeToo={statusOf(v) ? undefined : () => addItem(v, tab)}
                   gift={giftStateOf(v)}

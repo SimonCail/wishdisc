@@ -1153,4 +1153,9 @@ export default {
   "{n} disquaires à moins de 30 km de {place}": "{n} record shops within 30 km of {place}",
   "{n} disquaire à moins de 30 km": "{n} record shop within 30 km",
   "{n} disquaires à moins de 30 km": "{n} record shops within 30 km",
+  "Voir le détail de {title}": "See details for {title}",
+  "Touche un disque pour voir ses titres et l’écouter.": "Tap a record to see its tracks and listen to it.",
+  "Aucun titre connu pour ce disque.": "No tracks known for this record.",
+  "disques": "records",
+  "Chercher…": "Search…",
 }

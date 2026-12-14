@@ -1153,4 +1153,9 @@ export default {
   "{n} disquaires à moins de 30 km de {place}": "{n} Plattenläden im Umkreis von 30 km um {place}",
   "{n} disquaire à moins de 30 km": "{n} Plattenladen im Umkreis von 30 km",
   "{n} disquaires à moins de 30 km": "{n} Plattenläden im Umkreis von 30 km",
+  "Voir le détail de {title}": "Details zu {title} ansehen",
+  "Touche un disque pour voir ses titres et l’écouter.": "Tippe auf eine Platte, um ihre Titel zu sehen und reinzuhören.",
+  "Aucun titre connu pour ce disque.": "Für diese Platte sind keine Titel bekannt.",
+  "disques": "Platten",
+  "Chercher…": "Suchen…",
 }

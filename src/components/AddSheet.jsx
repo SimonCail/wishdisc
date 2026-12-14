@@ -199,7 +199,7 @@ export default function AddSheet({ statusOf, onAdd, onGotIt, onError, onScan, on
             </div>
           </div>
 
-          <div className="nice-scroll min-h-0 flex-1 overflow-y-auto px-5 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
+          <div className="nice-scroll min-h-0 flex-1 overflow-y-auto overflow-x-hidden px-5 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
             <SearchPanel
               embedded
               statusOf={statusOf}

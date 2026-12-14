@@ -212,7 +212,7 @@ export default function Hero({ count, context, topRight, compact = false, dense 
                 className={`font-display animate-fade-up font-black uppercase leading-[0.84] xl:text-[clamp(9.5rem,10vw,12.5rem)] ${
                   dense ? 'text-[2.6rem] sm:text-[clamp(3.5rem,14vw,9.5rem)]' : 'text-[clamp(3.5rem,14vw,9.5rem)]'
                 }`}
-              >{t('Mes')}{dense ? <span className="sm:hidden"> </span> : null}<br className={dense ? 'hidden sm:block' : undefined} />{t('disques.')}</h1>
+              >{t('Mes')}{dense ? <span className="sm:hidden"> </span> : null}<br className={dense ? 'hidden sm:block' : undefined} />{t('disques')}</h1>
               {dense && (
                 <div className="sm:hidden">
                   <NowChip disc={disc} name={context.me.name} />

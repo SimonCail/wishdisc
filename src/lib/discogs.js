@@ -94,21 +94,41 @@ const imageOf = (it) => cleanImage(it.cover_image) || cleanImage(it.thumb)
 // Sans fiche master, on regroupe les pressages qui ont le même titre.
 // Le plus ancien pressage n'a souvent pas de photo : on prend alors la
 // pochette d'un autre pressage du même album.
+// On compte aussi sa popularité : les membres Discogs qui l'ont ou le veulent, tous pressages confondus.
+const popularityOf = new WeakMap()
 function pickOnePerAlbum(items) {
   const groups = new Map()
   for (const it of items) {
     const key = it.master_id ? `m:${it.master_id}` : `t:${norm(it.title)}`
-    const g = groups.get(key) || { pick: null, image: null }
+    const g = groups.get(key) || { pick: null, image: null, pop: 0 }
+    g.pop += (it.community?.have || 0) + (it.community?.want || 0)
     if (!g.pick || (it.year && (!g.pick.year || Number(it.year) < Number(g.pick.year)))) {
       g.pick = it
     }
     if (!g.image) g.image = imageOf(it)
     groups.set(key, g)
   }
-  return [...groups.values()].map(({ pick, image }) => {
+  return [...groups.values()].map(({ pick, image, pop }) => {
     const parsed = parseResult(pick)
-    return { ...parsed, cover_url: parsed.cover_url || image }
+    const album = { ...parsed, cover_url: parsed.cover_url || image }
+    popularityOf.set(album, pop)
+    return album
   })
+}
+
+// Les albums passent avant les EP, compilations et singles
+const KIND_WEIGHT = { Album: 1, EP: 0.75, Compilation: 0.6, Mixtape: 0.6, Single: 0.55 }
+
+// Score d'un disque : sa popularité (échelle log : 10, 100, 1 000 membres…) pondérée par son type
+const popularityScore = (album) =>
+  Math.log10(1 + (popularityOf.get(album) || 0)) * (KIND_WEIGHT[album.kind] ?? 0.85)
+
+// Classement : les plus connus d'abord ; à égalité, on garde l'ordre d'avant
+function byPopularity(albums, bonus = () => 0) {
+  return albums
+    .map((a, i) => ({ a, i, s: popularityScore(a) + bonus(a) }))
+    .sort((x, y) => y.s - x.s || x.i - y.i)
+    .map((x) => x.a)
 }
 
 // --- Fonctions utilisées par l'app ---
@@ -125,7 +145,12 @@ export async function searchVinyls(query) {
     per_page: '100',
   })
 
-  return pickOnePerAlbum(data.results.filter(isVinyl)).slice(0, 24)
+  // Un titre qui contient ce qu'on a tapé passe devant (« carte postale » → l'album Carte Postale),
+  // ensuite les albums les plus connus d'abord
+  const q = norm(trimmed)
+  // (sauf si c'est le nom de l'artiste : « cabrel » ne doit pas faire passer « Cabrel Public » devant)
+  const titleMatch = (a) => (q.length >= 3 && norm(a.title).includes(q) && !norm(a.artist).includes(q) ? 2 : 0)
+  return byPopularity(pickOnePerAlbum(data.results.filter(isVinyl)), titleMatch).slice(0, 24)
 }
 
 // Recherche d'artistes
@@ -174,9 +199,9 @@ export async function getArtistAlbums(artist) {
     ? strict
     : eligible.filter((r) => creditsInclude(creditOf(r), artist.name))
 
-  return pickOnePerAlbum(kept).sort(
-    (a, b) => (Number(b.year) || 0) - (Number(a.year) || 0)
-  )
+  // Les albums les plus connus d'abord (à égalité, du plus récent au plus ancien)
+  const recentFirst = pickOnePerAlbum(kept).sort((a, b) => (Number(b.year) || 0) - (Number(a.year) || 0))
+  return byPopularity(recentFirst)
 }
 
 // Image principale d'une fiche Discogs (master ou pressage)
