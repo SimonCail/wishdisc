@@ -316,14 +316,7 @@ async function osmTags(list) {
 }
 
 async function viaPhoton(p) {
-  let list = []
-  for (const km of [MAX_DIST / 1000]) {
-    list = await photonAround(p, km)
-    if (list.length >= 3) break
-  }
-  // Rien du tout dans les 30 km : on vérifie quand même par l'autre chemin (plus lent mais complet)
-  if (!list.length) throw new Error('Photon : rien')
-  return list
+  return photonAround(p, MAX_DIST / 1000)
 }
 
 let functionMissing = false
@@ -415,11 +408,14 @@ export async function findShops(p, onMore) {
       })
       .catch(() => {})
   }
-  if (temp) return withDistance(temp, p)
+  // Photon a répondu (même « aucun ») : on l'affiche, la liste complète viendra s'ajouter si elle arrive
+  if (temp && temp.length) return withDistance(temp, p)
   // rien de rapide : on attend la liste complète, sinon la dernière recherche gardée près d'ici
   try {
     return withDistance(await full, p)
   } catch (e) {
+    // La recherche complète a échoué mais Photon a bien répondu « rien dans les 30 km » : c'est une vraie réponse
+    if (temp) return []
     lastFailure = `fonction : ${describe(e)}${photonError ? ` · photon : ${describe(photonError)}` : ''}`
     const near = (Array.isArray(all) ? all : []).find((x) => x.list?.length && distance(p, { lat: Number(x.zone.split(',')[0]), lon: Number(x.zone.split(',')[1]) }) < 15000)
     if (near) return withDistance(near.list, p)
